@@ -1,0 +1,130 @@
+/* The account (027), in the dialog and on ingresar.html: a plain card like Super CVG's and Universo UTNiano's, with
+   «Continuar con Google» first. On ingresar.html a headline and a drawing of the attendance sheet go beside it. */
+
+.asistencia { padding: clamp(1.25rem, 3.5vw, 1.9rem); background: var(--lapiz); border: 1px solid var(--borde); border-radius: 12px; }
+.dlg.asistencia { width: min(26rem, calc(100vw - 1.5rem)); }
+
+.cu-cabeza { margin: 0 0 1rem; }
+.dlg .cu-cabeza h2 { margin: 0; font: 750 1.45rem/1.15 var(--sans); letter-spacing: -.015em; color: var(--titulo); }
+.dlg .cu-cabeza .cu-sub { margin: .3rem 0 0; font-size: .95rem; line-height: 1.4; color: var(--tinta-suave); }
+
+.asistencia .cu-campo { margin-bottom: .8rem; }
+.asistencia .cu-campo label:not(.cu-casilla) { margin-bottom: .35rem; }
+.asistencia .cu-campo input:not([type='checkbox']) { min-height: 2.7rem; padding: .55rem .75rem; background: var(--papel); border-radius: 8px; }
+.asistencia .dlg-botones { margin: .6rem 0 .2rem; gap: .55rem; }
+.asistencia .dlg-botones > .b-pri, .asistencia .dlg-botones > .b-sec { min-height: 2.85rem; padding-inline: 1.1rem; border-radius: 8px; }
+.asistencia form .dlg-botones > .b-pri { flex: 1; }
+.dlg.asistencia .cu-salida:not([hidden]) { margin: .2rem 0 .6rem; padding: .6rem .8rem; font-size: .93rem; line-height: 1.4; color: var(--tinta); background: color-mix(in srgb, var(--mal) 12%, transparent); border-left: 4px solid var(--mal); border-radius: 0 6px 6px 0; }
+.dlg.asistencia .cu-otra { margin-top: 1rem; color: var(--tinta-suave); }
+
+/* Google's own look for its button: white, its gray border and its four-color G. */
+.cu-google-fila { display: flex; align-items: center; gap: .7rem; }
+.cu-google {
+  display: inline-flex; align-items: center; justify-content: center; gap: .65rem; flex: 1; min-height: 2.85rem; padding: .5rem 1rem;
+  font: 500 1rem/1.2 var(--sans); color: #1f1f1f; background: #fff; border: 1px solid #747775; border-radius: 8px; cursor: pointer;
+  transition: background-color .12s ease, transform .1s ease; -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+}
+.cu-google:active { transform: scale(.97); }
+.cu-google[aria-disabled='true'] { cursor: progress; background: #f1f3f4; }
+.cu-google:focus-visible { outline: 2.5px solid var(--linea); outline-offset: 2px; }
+@media (hover: hover) and (pointer: fine) {
+  .cu-google:hover { background: #f6f8fc; }
+}
+.cu-g { flex: none; width: 1.2rem; height: 1.2rem; }
+.cu-google-fila .cu-enlace { flex: none; }
+
+/* «o con usuario y contraseña», between two lines. */
+.dlg .cu-o, .cu-o { display: flex; align-items: center; gap: .7rem; margin: .9rem 0; font-size: .86rem; color: var(--tinta-suave); }
+.cu-o::before, .cu-o::after { content: ''; flex: 1; border-top: 1px solid var(--borde); }
+
+.cu-google-parte h3 { margin-top: 0; }
+.cu-borrar-google .cu-google { flex: 1; color: #b3261e; }
+.cu-borrar-google .cu-o { margin: .6rem 0; }
+
+/* Signed in: a «Presente» stamp for a moment, the one nod to the attendance sheet. */
+.asistencia[data-presente] { position: relative; }
+.asistencia[data-presente]::after {
+  content: 'Presente'; position: absolute; top: 45%; left: 50%; padding: .2rem .9rem;
+  font: 700 1.9rem/1.1 var(--mano); color: var(--bien); border: 3px solid currentcolor; border-radius: 6px;
+  background: color-mix(in srgb, var(--lapiz) 85%, transparent); pointer-events: none;
+  transform: translate(-50%, -50%) rotate(-8deg);
+  animation: cu-sello .26s cubic-bezier(.23, 1, .32, 1) both;
+}
+@keyframes cu-sello {
+  from { opacity: 0; transform: translate(-50%, -50%) rotate(-8deg) scale(1.25); }
+}
+
+/* ingresar.html. */
+.s-hoja.cu-ancho { flex-grow: 1; display: grid; align-content: center; max-width: 70rem; padding-block: clamp(1rem, 3vh, 2rem); }
+.cu-escena {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(22rem, 26rem); gap: clamp(2rem, 6vw, 5.5rem); align-items: center;
+}
+.cu-titular { max-width: 13ch; margin: 0 0 1.1rem; font: 800 clamp(2.3rem, 4.8vw, 3.7rem)/1.02 var(--sans); letter-spacing: -.028em; color: var(--titulo); text-wrap: balance; }
+.cu-bajada { max-width: 44ch; margin: 0; font: 400 1.1rem/1.55 var(--serif); color: var(--tinta-suave); }
+.cu-fija { width: 100%; max-height: none; overflow: visible; box-shadow: var(--sombra-papel); }
+.cu-fija > h2:only-of-type { margin: 0 0 .5rem; }
+
+/* The drawing: the attendance sheet the teacher passes around, with its QR and a «Presente» stamp. */
+.cu-dibujo { position: relative; width: min(19rem, 100%); height: 13rem; margin: 2rem 0 0 1rem; }
+.cu-planilla {
+  position: absolute; inset: 0 2.5rem 0 0; padding: 1.1rem 1.2rem; background: #fbfbf7; border-radius: 6px;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 15%), 0 18px 34px -18px rgb(0 0 0 / 45%); transform: rotate(-5deg);
+}
+.cu-planilla-t { margin: 0 0 .9rem; font: 600 .8rem var(--mono); letter-spacing: .04em; color: #4a5370; }
+.cu-planilla span { display: block; height: 1px; margin: 0 6.4rem 1.6rem 0; background: #c9d1e0; }
+.cu-planilla span:nth-of-type(odd)::before { content: '✓'; position: relative; top: -1.15rem; font: 600 1rem var(--mano); color: #1f3a9e; }
+.cu-planilla img { position: absolute; top: 1rem; right: 1rem; width: 5.4rem; height: 5.4rem; }
+.cu-tilde {
+  position: absolute; right: 0; bottom: 1.4rem; padding: .15rem .7rem; font: 700 1.35rem/1.2 var(--mano); color: #146a40;
+  border: 2.5px solid currentcolor; border-radius: 6px; background: rgb(255 255 255 / 70%); transform: rotate(8deg);
+}
+
+.cu-listo { display: none; }
+html[data-google-listo] .cu-escena > :not(.cu-listo) { display: none; }
+html[data-google-listo] .cu-listo { display: block; grid-column: 1 / -1; font-weight: 600; text-align: center; }
+
+@media (max-width: 54rem) {
+  .cu-escena { grid-template-columns: minmax(0, 1fr); gap: 1.4rem; }
+  .cu-titular { max-width: none; font-size: clamp(1.9rem, 7.5vw, 2.6rem); margin-bottom: .6rem; }
+  .cu-bajada { font-size: 1rem; }
+  .cu-dibujo { display: none; }
+  .cu-fija { width: min(30rem, 100%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .asistencia[data-presente]::after { animation: none; }
+}
+.asistencia form .dlg-botones > .b-pri { font-weight: 650; }
+/* On ingresar.html the headline already says what the account is for. */
+.cu-fija form > .cu-nota:last-child { display: none; }
+/* First time with Google: linking an existing account comes before making a new one. */
+.dlg .cu-ya { display: grid; gap: .6rem; margin: 0 0 .2rem; padding: .85rem .95rem; background: color-mix(in srgb, var(--linea) 9%, transparent); border: 1px solid color-mix(in srgb, var(--linea) 35%, transparent); border-radius: 10px; }
+.dlg .cu-ya p { margin: 0; font-size: .95rem; line-height: 1.45; }
+.dlg .cu-ya .b-sec { justify-self: start; min-height: 2.6rem; padding-inline: 1rem; border-radius: 8px; }
+
+/* The classroom behind (ingresar3d.js, only with a real GPU): the page lets it through, and a veil of the paper colour
+   keeps the headline readable on the left and the room visible on the right. */
+html.con-salon { background: var(--papel); }
+html.con-salon body { background: transparent; }
+.cu-salon { position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: 0; transition: opacity .6s ease-out; }
+.cu-salon.listo { opacity: 1; }
+.cu-salon canvas { display: block; width: 100%; height: 100%; filter: blur(1.5px); }
+.cu-salon::after {
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--papel) 86%, transparent), color-mix(in srgb, var(--papel) 50%, transparent) 55%, color-mix(in srgb, var(--papel) 28%, transparent));
+}
+@media (max-width: 54rem) {
+  .cu-salon::after { background: color-mix(in srgb, var(--papel) 62%, transparent); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cu-salon { transition: none; }
+}
+
+/* Entrance as in Super CVG's sign-in: headline, line and card rise into place one after the other. */
+@media (prefers-reduced-motion: no-preference) {
+  .cu-titular, .cu-bajada, .cu-fija { animation: cu-aparece .8s cubic-bezier(.2, .7, .2, 1) both; }
+  .cu-bajada { animation-delay: 90ms; }
+  .cu-fija { animation-delay: 180ms; }
+}
+@keyframes cu-aparece {
+  from { opacity: 0; transform: translateY(28px); }
+}

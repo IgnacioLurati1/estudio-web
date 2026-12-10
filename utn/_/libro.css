@@ -1,0 +1,231 @@
+/* El Santo Libro: the guest book of the 10,000 visits. The open notebook in 3D is the one thing that stands out; the rest
+   is the site's own paper, buttons and fields.
+   The six letters, subset to Latin (accents, ñ, ¿ and ¡), OFL each one, with its license next to it in libro/fuentes:
+   clasica EB Garamond, manuscrita Caveat, maquina Courier Prime, redonda Nunito, caligrafia Great Vibes,
+   tiza Architects Daughter. They load the first time something shows them. */
+@font-face { font-family: 'Santo Clasica'; src: url(libro/fuentes/clasica.woff2) format('woff2'); font-weight: 400 700; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Santo Clasica'; src: url(libro/fuentes/clasica-cursiva.woff2) format('woff2'); font-weight: 400 700; font-style: italic; font-display: swap; }
+@font-face { font-family: 'Santo Manuscrita'; src: url(libro/fuentes/manuscrita.woff2) format('woff2'); font-weight: 400 700; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Santo Maquina'; src: url(libro/fuentes/maquina.woff2) format('woff2'); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Santo Maquina'; src: url(libro/fuentes/maquina-negrita.woff2) format('woff2'); font-weight: 700; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Santo Maquina'; src: url(libro/fuentes/maquina-cursiva.woff2) format('woff2'); font-weight: 400; font-style: italic; font-display: swap; }
+@font-face { font-family: 'Santo Maquina'; src: url(libro/fuentes/maquina-negrita-cursiva.woff2) format('woff2'); font-weight: 700; font-style: italic; font-display: swap; }
+@font-face { font-family: 'Santo Redonda'; src: url(libro/fuentes/redonda.woff2) format('woff2'); font-weight: 400 700; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Santo Redonda'; src: url(libro/fuentes/redonda-cursiva.woff2) format('woff2'); font-weight: 400 700; font-style: italic; font-display: swap; }
+@font-face { font-family: 'Santo Caligrafia'; src: url(libro/fuentes/caligrafia.woff2) format('woff2'); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Santo Tiza'; src: url(libro/fuentes/tiza.woff2) format('woff2'); font-weight: 400; font-style: normal; font-display: swap; }
+
+[data-tipografia='clasica'] { --sl-letra: 'Santo Clasica', Georgia, serif; --sl-tam: 1.12em; }
+[data-tipografia='manuscrita'] { --sl-letra: 'Santo Manuscrita', 'Segoe Print', cursive; --sl-tam: 1.32em; }
+[data-tipografia='maquina'] { --sl-letra: 'Santo Maquina', 'Courier New', monospace; --sl-tam: .98em; }
+[data-tipografia='redonda'] { --sl-letra: 'Santo Redonda', 'Segoe UI', sans-serif; --sl-tam: 1.04em; }
+[data-tipografia='caligrafia'] { --sl-letra: 'Santo Caligrafia', 'Segoe Script', cursive; --sl-tam: 1.5em; }
+[data-tipografia='tiza'] { --sl-letra: 'Santo Tiza', 'Segoe Print', cursive; --sl-tam: 1.08em; }
+
+/* The whole window is the book, like a game: no site bar, no footer, no scroll. What floats over it are pieces of ink
+   plate with a slanted edge, in the same place on every screen. */
+html.pantalla { --sl-fondo: #e6d9c6; --sl-placa: rgb(16 21 40 / 78%); --sl-placa-borde: rgb(255 250 238 / 22%); --sl-sobre: #fbf6ea; --sl-acento: #ffe45c; --sl-sobre-acento: #171c30; }
+html.pantalla[data-tema='noche'] { --sl-fondo: #2a241e; }
+html.pantalla, html.pantalla body { height: 100%; overflow: hidden; overscroll-behavior: none; }
+html.pantalla body { background: var(--sl-fondo); }
+.sl-libro { position: fixed; inset: 0; }
+
+.sl-escena { position: fixed; inset: 0; height: 100vh; height: 100dvh; background: var(--sl-fondo); }
+.sl-escena.sl-con-aula { background: none; }
+.sl-escena:focus-visible { outline: 2px solid color-mix(in srgb, var(--sl-acento) 75%, transparent); outline-offset: -5px; border-radius: 0; }
+.sl-lienzo { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; -webkit-user-select: none; user-select: none; }
+.sl-lienzo:active { cursor: grabbing; }
+.sl-lienzo.sl-sobre-birome, .sl-lienzo.sl-sobre-libro { cursor: pointer; }
+.sl-esq { position: absolute; inset: 22% 16%; width: auto; border-radius: 8px; transition: opacity .3s ease-out; }
+/* Once the 3D has drawn, the room is there: the skeleton goes. */
+.sl-listo .sl-esq { opacity: 0; }
+
+/* The pieces. The plate is ::before, slanted; the content stays straight. */
+.sl-hud { position: fixed; z-index: 3; display: flex; align-items: center; gap: .55rem; pointer-events: none; }
+.sl-hud > * { pointer-events: auto; }
+.sl-hud-arriba { top: max(.9rem, env(safe-area-inset-top)); left: max(.9rem, env(safe-area-inset-left)); right: max(.9rem, env(safe-area-inset-right)); }
+.sl-pieza {
+  position: relative; isolation: isolate; display: inline-grid; place-items: center; min-width: 2.85rem; min-height: 2.85rem; margin: 0;
+  padding: 0 .9rem; border: 0; background: none; color: var(--sl-sobre); text-decoration: none; cursor: pointer;
+  font: 700 .98rem/1 'Bricolage Grotesque', var(--sans); font-variant-numeric: lining-nums tabular-nums;
+  transition: color .15s ease, transform .12s ease-out;
+}
+.sl-pieza::before {
+  content: ''; position: absolute; inset: 0; z-index: -1; transform: skewX(-9deg); border-radius: 3px;
+  background: var(--sl-placa); border: 1.5px solid var(--sl-placa-borde);
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); box-shadow: 0 6px 18px -8px rgb(0 0 0 / 55%);
+  transition: background-color .15s ease, border-color .15s ease;
+}
+.sl-ico { padding: 0; }
+.sl-i { width: 1.3rem; height: 1.3rem; fill: none; stroke: currentcolor; stroke-width: 4.2; stroke-linecap: round; stroke-linejoin: round; }
+:is(a, button).sl-pieza:focus-visible { outline: none; }
+:is(a, button).sl-pieza:focus-visible::before { border-color: var(--sl-acento); box-shadow: 0 0 0 2px var(--sl-acento), 0 6px 18px -8px rgb(0 0 0 / 55%); }
+:is(a, button).sl-pieza:active { transform: scale(.95); }
+:is(a, button).sl-pieza:disabled { cursor: default; opacity: .4; }
+@media (hover: hover) and (pointer: fine) {
+  :is(a, button).sl-pieza:not(:disabled):hover { color: var(--sl-sobre-acento); }
+  :is(a, button).sl-pieza:not(:disabled):hover::before { background: var(--sl-acento); border-color: var(--sl-acento); }
+}
+.sl-ver-texto { margin-left: auto; }
+[data-vista='texto'] .sl-ver-texto { visibility: hidden; }
+/* The pen's twin for the keyboard: it shows up when it gets the focus. Without 3D it is always there. */
+.sl-escribir { padding: 0 1.1rem; }
+.sl-libro:not([data-sin3d]) .sl-escribir:not(:focus-visible) { position: absolute; width: 1px; height: 1px; min-width: 0; min-height: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* Turning pages: an arrow on each side, the open pages named up in the middle. */
+.sl-nav { display: contents; }
+.sl-nav > * { position: fixed; z-index: 3; transition: opacity .18s ease-out, color .15s ease, transform .12s ease-out; }
+#slAnterior { left: max(.9rem, env(safe-area-inset-left)); top: calc(50% - 1.425rem); }
+#slSiguiente { right: max(.9rem, env(safe-area-inset-right)); top: calc(50% - 1.425rem); }
+.sl-pliego { top: max(.9rem, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); min-width: 9.5rem; padding: 0 1rem; cursor: default; white-space: nowrap; }
+[data-escribiendo] .sl-nav > * { opacity: 0; pointer-events: none; }
+/* On a phone the page fills the width: the arrows go down to the corners, beside the pen. */
+@media (max-width: 619px) { #slAnterior, #slSiguiente { top: auto; bottom: max(1rem, env(safe-area-inset-bottom)); } }
+
+/* Notes over the book: the loading error and where the message landed. */
+.sl-aviso, .sl-hecho {
+  position: fixed; z-index: 4; top: calc(max(.9rem, env(safe-area-inset-top)) + 3.5rem); left: 50%; transform: translateX(-50%);
+  width: max-content; max-width: min(34rem, calc(100vw - 2rem)); margin: 0; padding: .7rem 1rem;
+  font: 600 .98rem/1.4 var(--sans); color: var(--sl-sobre); background: var(--sl-placa); border-left: 4px solid var(--sl-acento);
+  border-radius: 3px; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); box-shadow: 0 10px 26px -12px rgb(0 0 0 / 60%);
+  transition: opacity .2s ease-out, transform .25s cubic-bezier(.23, 1, .32, 1);
+}
+@starting-style { .sl-aviso, .sl-hecho { opacity: 0; transform: translate(-50%, -.4rem); } }
+.sl-hecho:focus { outline: none; }
+.sl-aviso { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1rem; }
+.sl-aviso p { margin: 0; }
+[data-vista='texto'] .sl-hecho, [data-vista='texto'] .sl-aviso { color: var(--tinta); background: var(--hoja); }
+
+/* The writing panel: a sheet with the notebook's margin, floating on the right; on a phone, the bottom half. */
+.sl-editor {
+  position: fixed; z-index: 5; top: 50%; right: max(1rem, env(safe-area-inset-right)); width: min(25.5rem, calc(100vw - 2rem));
+  max-height: calc(100dvh - 2rem); overflow-y: auto; overscroll-behavior: contain; box-sizing: border-box;
+  padding: 1rem 1.15rem 1.1rem 1.9rem; color: var(--tinta); font-family: var(--sans);
+  background: var(--hoja) linear-gradient(90deg, transparent 1.05rem, var(--rosa-borde) 1.05rem calc(1.05rem + 1.5px), transparent calc(1.05rem + 1.5px));
+  border-radius: 6px; box-shadow: 0 0 0 1px var(--borde-hoja), 0 30px 70px -24px rgb(0 0 0 / 65%);
+  transform: translateY(-50%);
+  transition: opacity .22s ease-out, transform .26s cubic-bezier(.23, 1, .32, 1);
+}
+@starting-style { .sl-editor { opacity: 0; transform: translate(1.5rem, -50%); } }
+.sl-editor[data-saliendo] { opacity: 0; transform: translate(1rem, -50%); transition-duration: .15s; pointer-events: none; }
+@media (max-width: 619px) {
+  .sl-editor {
+    top: auto; right: 0; bottom: 0; left: 0; width: auto; height: 52vh; height: 52dvh; max-height: none;
+    padding: .8rem 1rem max(1rem, env(safe-area-inset-bottom)) 1.75rem; border-radius: 14px 14px 0 0; transform: none;
+    background-position: 0 0; transition: opacity .2s ease-out, transform .32s cubic-bezier(.32, .72, 0, 1);
+  }
+  @starting-style { .sl-editor { opacity: 1; transform: translateY(100%); } }
+  .sl-editor[data-saliendo] { opacity: 1; transform: translateY(100%); transition-duration: .2s; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sl-editor, .sl-editor[data-saliendo] { transition: opacity .2s ease-out; }
+  @starting-style { .sl-editor { opacity: 0; transform: translateY(-50%); } }
+  .sl-editor[data-saliendo] { opacity: 0; transform: translateY(-50%); }
+}
+@media (prefers-reduced-motion: reduce) and (max-width: 619px) {
+  @starting-style { .sl-editor { transform: none; } }
+  .sl-editor[data-saliendo] { transform: none; }
+}
+[data-quieto] .sl-editor { transition: none; }
+.sl-ed-cab { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin: 0 0 .7rem; }
+.sl-ed-cab h2 { margin: 0; padding: 0; font: 800 1.3rem/1.1 'Bricolage Grotesque', var(--sans); color: var(--titulo); }
+.sl-cerrar { display: grid; place-items: center; width: 2.6rem; height: 2.6rem; margin: -.3rem -.4rem -.3rem 0; padding: 0; border: 0; border-radius: 50%; color: var(--tinta); background: none; cursor: pointer; transition: background-color .15s ease, transform .12s ease-out; }
+.sl-cerrar .sl-i { width: 1.1rem; height: 1.1rem; }
+.sl-cerrar:active { transform: scale(.94); }
+@media (hover: hover) and (pointer: fine) { .sl-cerrar:hover { background: var(--cuadro); } }
+.sl-herr { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; margin: 0 0 .6rem; }
+.sl-herr .sl-f { padding: .3rem .7rem; font-size: .95rem; }
+.sl-f[aria-pressed='true'] { background: var(--resaltador); color: var(--sobre-resaltador); border-color: var(--resaltador-borde); }
+.sl-resaltar { display: inline-flex; gap: .35rem; margin-left: .25rem; }
+.sl-color {
+  position: relative; width: 1.9rem; height: 1.9rem; padding: 0; border-radius: 50%; cursor: pointer;
+  border: 1.5px solid var(--borde-control); background: var(--sl-c, var(--lapiz));
+  transition: transform .12s ease-out;
+}
+.sl-color:active { transform: scale(.94); }
+.sl-color[aria-pressed='true'] { outline: 2.5px solid var(--linea); outline-offset: 2px; }
+.sl-color[data-resaltar='amarillo'] { --sl-c: #ffe45c; }
+.sl-color[data-resaltar='rosa'] { --sl-c: #ffb6d1; }
+.sl-color[data-resaltar='verde'] { --sl-c: #a4ebbb; }
+.sl-color[data-resaltar='celeste'] { --sl-c: #a6d6ff; }
+.sl-color[data-resaltar='']::after { content: ''; position: absolute; inset: 45% 12%; height: 1.5px; background: var(--tinta-suave); transform: rotate(-45deg); }
+.sl-campo {
+  min-height: 7rem; max-height: 13rem; overflow-y: auto; padding: .7rem .8rem; color: var(--tinta);
+  background: var(--lapiz); border: 1.5px solid var(--borde-control); border-radius: 6px;
+  font: 400 1.1rem/1.45 var(--sl-letra, var(--serif)); white-space: pre-wrap; overflow-wrap: anywhere;
+}
+.sl-campo > span, .sl-campo > br { font-size: var(--sl-tam, 1em); }
+.sl-campo:focus-visible { outline: 2.5px solid var(--linea); outline-offset: 1px; }
+.sl-campo[data-vacio='1']::before { content: attr(data-placeholder); float: left; height: 0; color: var(--tinta-suave); pointer-events: none; font: 400 1rem/1.5 var(--serif); }
+.sl-campo [data-b], .sl-msj-texto strong { font-weight: 700; }
+.sl-campo [data-i], .sl-msj-texto em { font-style: italic; }
+.sl-campo [data-r], .sl-msj-texto mark { color: #1d2438; border-radius: .2em .1em .25em .1em; padding: 0 .06em; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+:is(.sl-campo [data-r='amarillo'], mark[data-r='amarillo']) { background: #ffe45c; }
+:is(.sl-campo [data-r='rosa'], mark[data-r='rosa']) { background: #ffb6d1; }
+:is(.sl-campo [data-r='verde'], mark[data-r='verde']) { background: #a4ebbb; }
+:is(.sl-campo [data-r='celeste'], mark[data-r='celeste']) { background: #a6d6ff; }
+.sl-cuenta { margin: .25rem 0 0; text-align: right; font: 500 .88rem/1.3 var(--sans); color: var(--tinta-suave); font-variant-numeric: lining-nums tabular-nums; }
+.sl-cuenta[data-lleno='1'] { color: var(--mal); font-weight: 700; }
+.sl-error { margin: .4rem 0 0; font: 600 .95rem/1.4 var(--sans); color: var(--mal); }
+
+.sl-tipos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .35rem; margin: .7rem 0 .7rem; padding: 0; border: 0; min-width: 0; }
+.sl-tipos legend { padding: 0; margin: 0 0 .35rem; font: 600 .95rem/1.3 var(--sans); color: var(--tinta); }
+.sl-tipo { position: relative; display: grid; place-items: center; min-height: 2.6rem; padding: .25rem .4rem; border: 1.5px solid var(--borde); border-radius: 6px; cursor: pointer; background: var(--lapiz); transition: border-color .15s ease-out, background-color .15s ease-out; }
+.sl-tipo input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.sl-tipo span { font: 400 calc(1.05rem * 1) / 1.1 var(--sl-letra); font-size: calc(1.05rem * var(--sl-n, 1)); color: var(--tinta); text-align: center; }
+.sl-tipo [data-tipografia='manuscrita'] { --sl-n: 1.3; }
+.sl-tipo [data-tipografia='caligrafia'] { --sl-n: 1.45; }
+.sl-tipo:has(input:checked) { border-color: var(--linea); background: var(--cuadro); box-shadow: inset 0 0 0 1px var(--linea); }
+.sl-tipo:has(input:focus-visible) { outline: 2.5px solid var(--linea); outline-offset: 2px; }
+.sl-firma { display: grid; gap: .25rem; max-width: 18rem; }
+.sl-firma label { font: 600 .95rem/1.3 var(--sans); color: var(--tinta); }
+.sl-firma input { box-sizing: border-box; width: 100%; padding: .45rem .7rem; font: 400 1rem/1.3 var(--sans); color: var(--tinta); background: var(--lapiz); border: 1.5px solid var(--borde-control); border-radius: 6px; }
+.sl-firma input:focus-visible { outline: 2.5px solid var(--linea); outline-offset: 1px; }
+.sl-previa { display: block; width: min(100%, 17rem); height: auto; aspect-ratio: 1024 / 1448; margin: .8rem 0 0; border-radius: 3px; box-shadow: var(--sombra-papel); }
+.sl-ed-pie { display: flex; align-items: center; justify-content: space-between; gap: .9rem; margin-top: .9rem; }
+.sl-nota { margin: 0; font: 400 .86rem/1.35 var(--sans); color: var(--tinta-suave); }
+/* Grabar: the highlighter's piece, slanted like the ones over the book. */
+.sl-grabar {
+  position: relative; isolation: isolate; flex: none; min-height: 2.9rem; padding: 0 1.6rem; border: 0; background: none; cursor: pointer;
+  font: 800 1.05rem/1 'Bricolage Grotesque', var(--sans); color: var(--sl-sobre-acento); transition: transform .12s ease-out;
+}
+.sl-grabar::before {
+  content: ''; position: absolute; inset: 0; z-index: -1; transform: skewX(-9deg); border-radius: 3px;
+  background: var(--sl-acento); box-shadow: 0 3px 0 #c9a800; transition: box-shadow .12s ease, transform .12s ease-out;
+}
+.sl-grabar:active:not(:disabled) { transform: translateY(2px); }
+.sl-grabar:active:not(:disabled)::before { box-shadow: 0 1px 0 #c9a800; }
+.sl-grabar:disabled { cursor: default; opacity: .45; }
+.sl-grabar:focus-visible { outline: none; }
+.sl-grabar:focus-visible::before { box-shadow: 0 3px 0 #c9a800, 0 0 0 2.5px var(--linea); }
+@media (max-width: 619px) { .sl-campo { min-height: 5.5rem; } }
+
+/* The text view: the same messages, each on its sheet with the notebook's margin, on a layer over the book; without 3D,
+   the whole window. */
+.sl-texto {
+  position: fixed; inset: 0; z-index: 2; overflow-y: auto; overscroll-behavior: contain;
+  padding: calc(max(.9rem, env(safe-area-inset-top)) + 3.6rem) 1rem max(2rem, env(safe-area-inset-bottom));
+  background: color-mix(in srgb, var(--papel) 84%, transparent); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+}
+.sl-libro[data-sin3d] .sl-texto { background: var(--papel); }
+.sl-texto-hoja { max-width: 46rem; margin: 0 auto; }
+.sl-texto-cerrar { position: fixed; z-index: 3; top: max(.9rem, env(safe-area-inset-top)); right: max(.9rem, env(safe-area-inset-right)); }
+.sl-lista { display: grid; gap: 1rem; margin: 0; padding: 0; list-style: none; }
+.sl-lista:focus { outline: none; }
+.sl-msj, .sl-msj-esq {
+  position: relative; padding: 1rem 1.3rem 1rem 2.4rem; background: var(--hoja); border: 1px solid var(--borde-hoja);
+  border-radius: var(--radio-hoja); box-shadow: var(--sombra-recuadro);
+  background-image: linear-gradient(90deg, transparent 1.4rem, var(--rosa-borde) 1.4rem calc(1.4rem + 1.5px), transparent calc(1.4rem + 1.5px));
+}
+.sl-msj-esq { display: grid; gap: .6rem; }
+.sl-msj-num { margin: 0 0 .3rem; font: 600 .82rem/1.3 var(--sans); color: var(--tinta-suave); font-variant-numeric: lining-nums; }
+.sl-msj-texto { margin: 0; font: 400 1.08rem/1.5 var(--sl-letra); font-size: calc(1.08rem * var(--sl-n2, 1)); white-space: pre-wrap; overflow-wrap: anywhere; color: var(--tinta); }
+.sl-msj[data-tipografia='manuscrita'] { --sl-n2: 1.3; }
+.sl-msj[data-tipografia='caligrafia'] { --sl-n2: 1.5; }
+.sl-msj-firma { display: flex; flex-direction: column; align-items: flex-end; margin: .6rem 0 0; }
+.sl-msj-quien { font: 400 1.1rem/1.3 var(--sl-letra); color: var(--tinta); overflow-wrap: anywhere; }
+.sl-msj-cuando { font: 400 .85rem/1.3 var(--sans); color: var(--tinta-suave); font-variant-numeric: lining-nums; }
+/* Chalk is written on the board, here as in the book. */
+.sl-msj[data-tipografia='tiza'] { --tinta: #f3f1e7; --tinta-suave: #c9d3cb; background-color: #2b4237; border-color: #1f3129; background-image: none; }
+.sl-vacio { padding: 1rem 0; font: 400 1.05rem/1.5 var(--sans); color: var(--tinta-suave); }
+.sl-paginar { display: flex; align-items: center; justify-content: center; gap: .8rem; margin: 1rem 0 0; }
+.sl-paginar p { margin: 0; font: 500 .95rem/1.3 var(--sans); color: var(--tinta-suave); font-variant-numeric: lining-nums tabular-nums; }

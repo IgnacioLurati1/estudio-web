@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="es" data-tema="noche" class="pantalla">
+<head>
+<meta charset="utf-8">
+<!-- Solo corren los scripts propios del sitio. -->
+<meta http-equiv="Content-Security-Policy" content="script-src 'self'; object-src 'none'; base-uri 'self'; worker-src 'self'" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#06122b">
+<meta name="robots" content="noindex, nofollow">
+<title>El Santo Libro: Ingeniería en Sistemas, UTN</title>
+<meta name="description" content="El Santo Libro, el libro de visitas de El Santo Resumen por las 10.000 visitas. Dejá tu mensaje.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="El Santo Resumen">
+<meta property="og:title" content="El Santo Libro. El Santo Resumen">
+<meta property="og:description" content="El Santo Libro, el libro de visitas de El Santo Resumen por las 10.000 visitas. Dejá tu mensaje.">
+<meta property="og:image" content="https://lutastudios.com/utn/_/vista-previa.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=IBM+Plex+Mono:wght@500;600&family=Shantell+Sans:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap">
+<link rel="stylesheet" href="_/utn.css?v=9149f76584">
+<link rel="stylesheet" href="_/libro.css?v=9213bb92a1">
+<script src="_/tema.js?v=c72c5b8477"></script>
+<script src="_/api.js?v=14ae4f1fd0" defer></script>
+<script src="_/progreso.js?v=f1aa710b7a" defer></script>
+<script src="_/uso.js?v=d605e28df5" defer></script>
+<script src="_/emergencia.js?v=3a7e7f1334" defer></script>
+<script src="_/libro-hoja.js?v=62d5cd5b48" defer></script>
+<script src="_/libro.js?v=22416d02e0" defer></script>
+</head>
+<body data-materia="_" data-pagina="libro">
+<main id="contenido">
+<h1 class="vh">El Santo Libro</h1>
+<div id="slLibro" class="sl-libro">
+<div id="slEscena" class="sl-escena" tabindex="0" role="group" aria-roledescription="libro" aria-label="El Santo Libro" aria-keyshortcuts="ArrowLeft ArrowRight Home End" hidden></div>
+<div class="sl-hud sl-hud-arriba">
+<a class="sl-pieza sl-ico" href="index.html" aria-label="Volver a El Santo Resumen"><svg class="sl-i" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path d="M40 24H9"/><path d="M20 12L8 24l12 12"/></svg></a>
+<button type="button" class="sl-pieza sl-escribir" id="slEscribir" aria-expanded="false" aria-controls="slEditor" disabled>Escribir en el libro</button>
+<button type="button" class="sl-pieza sl-ico sl-ver-texto" id="slVista" aria-label="Ver como texto" aria-expanded="false" aria-controls="slTextoVista" hidden><svg class="sl-i" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path d="M15 5h22l5 5v26H15z"/><path d="M37 5v5h5"/><path d="M10 11v31h26"/><path d="M20 16h12M20 21h16M20 26h10"/></svg></button>
+</div>
+<div id="slNav" class="sl-hud sl-nav" hidden><button type="button" class="sl-pieza sl-ico" id="slAnterior" aria-label="Página anterior"><svg class="sl-i" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path d="M30 9L15 24l15 15"/></svg></button><p id="slPliego" class="sl-pieza sl-pliego" aria-live="polite"></p><button type="button" class="sl-pieza sl-ico" id="slSiguiente" aria-label="Página siguiente"><svg class="sl-i" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path d="M18 9l15 15-15 15"/></svg></button></div>
+<div id="slAviso" class="sl-aviso" role="status" hidden><p id="slAvisoTexto"></p><button type="button" class="b-sec" id="slReintentar" hidden>Probar de nuevo</button></div>
+<p id="slHecho" class="sl-hecho" role="status" tabindex="-1" hidden></p>
+<div id="slLeyendo" class="vh"></div>
+<section id="slTextoVista" class="sl-texto" role="dialog" aria-label="Mensajes del libro" hidden>
+<button type="button" class="sl-pieza sl-ico sl-texto-cerrar" id="slTextoCerrar" aria-label="Cerrar"><svg class="sl-i" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path d="M13 13l22 22M35 13L13 35"/></svg></button>
+<div class="sl-texto-hoja">
+<ol id="slLista" class="sl-lista" tabindex="-1"></ol>
+<div class="sl-paginar botones"><button type="button" class="b-sec" id="slTextoAnt">Anteriores</button><p id="slTextoRango"></p><button type="button" class="b-sec" id="slTextoSig">Siguientes</button></div>
+</div>
+</section>
+<section id="slEditor" class="sl-editor" role="dialog" aria-labelledby="slEditorT" hidden>
+<div class="sl-ed-cab"><h2 id="slEditorT">Tu mensaje</h2><button type="button" class="sl-cerrar" id="slCerrar" aria-label="Cerrar"><svg class="sl-i" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path d="M13 13l22 22M35 13L13 35"/></svg></button></div>
+<div class="sl-herr" role="group" aria-label="Formato">
+<button type="button" class="b-sec sl-f" data-formato="b" aria-pressed="false" aria-keyshortcuts="Control+B"><b>Negrita</b></button><button type="button" class="b-sec sl-f" data-formato="i" aria-pressed="false" aria-keyshortcuts="Control+I"><i>Cursiva</i></button>
+<span class="sl-resaltar" role="group" aria-label="Resaltar"><button type="button" class="sl-color" data-resaltar="amarillo" aria-pressed="false" aria-label="Resaltar en amarillo" title="Resaltar en amarillo"></button><button type="button" class="sl-color" data-resaltar="rosa" aria-pressed="false" aria-label="Resaltar en rosa" title="Resaltar en rosa"></button><button type="button" class="sl-color" data-resaltar="verde" aria-pressed="false" aria-label="Resaltar en verde" title="Resaltar en verde"></button><button type="button" class="sl-color" data-resaltar="celeste" aria-pressed="false" aria-label="Resaltar en celeste" title="Resaltar en celeste"></button><button type="button" class="sl-color" data-resaltar="" aria-pressed="false" aria-label="Sacar el resaltado" title="Sacar el resaltado"></button></span>
+</div>
+<p class="vh" id="slCampoE">Mensaje</p>
+<div id="slCampo" class="sl-campo" contenteditable="true" role="textbox" aria-multiline="true" aria-labelledby="slCampoE" aria-describedby="slCuenta slNota" spellcheck="true" data-placeholder="Por ejemplo: en Sistemas y Organizaciones conocí a mis amigos de toda la carrera."></div>
+<p id="slCuenta" class="sl-cuenta">0 de 600</p>
+<p id="slError" class="sl-error" role="alert" hidden></p>
+<fieldset class="sl-tipos"><legend>Letra</legend><label class="sl-tipo"><input type="radio" name="slTipografia" value="clasica"><span data-tipografia="clasica">Clásica</span></label><label class="sl-tipo"><input type="radio" name="slTipografia" value="manuscrita"><span data-tipografia="manuscrita">Manuscrita</span></label><label class="sl-tipo"><input type="radio" name="slTipografia" value="maquina"><span data-tipografia="maquina">Máquina</span></label><label class="sl-tipo"><input type="radio" name="slTipografia" value="redonda"><span data-tipografia="redonda">Redonda</span></label><label class="sl-tipo"><input type="radio" name="slTipografia" value="caligrafia"><span data-tipografia="caligrafia">Caligrafía</span></label><label class="sl-tipo"><input type="radio" name="slTipografia" value="tiza"><span data-tipografia="tiza">Tiza</span></label></fieldset>
+<div class="sl-firma"><label for="slFirma">Firma</label><input type="text" id="slFirma" maxlength="40" placeholder="Anónimo" autocomplete="off"></div>
+<canvas id="slPrevia" class="sl-previa" width="512" height="724" role="img" aria-label="Vista previa" hidden></canvas>
+<div class="sl-ed-pie"><p id="slNota" class="sl-nota">Lo puede leer cualquiera. Hasta tres mensajes por día.</p><button type="button" class="sl-grabar" id="slGrabar" disabled>Grabar</button></div>
+</section>
+</div>
+</main>
+</body>
+</html>

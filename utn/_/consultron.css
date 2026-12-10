@@ -1,0 +1,109 @@
+/* Consultron (consultron.js): a panel over the bottom right corner, above the round buttons of the study pages, that
+   leaves the summary readable beside it. On a phone, a sheet over the bottom of the screen. It grows out of the corner
+   where its button is; leaving is quicker than coming.
+   It looks like a sheet of the notebook the site is made of: squared paper with the pink margin, the question written
+   by hand in ballpoint, the answer in the summaries' own type, and what matters in it run over with the highlighter. */
+.cn-panel {
+  position: fixed; right: max(.8rem, env(safe-area-inset-right)); bottom: calc(max(.8rem, env(safe-area-inset-bottom)) + 3.6rem); z-index: 30;
+  display: flex; flex-direction: column; width: min(26rem, calc(100vw - 1.6rem)); height: min(36rem, calc(100vh - 7rem)); height: min(36rem, calc(100dvh - 7rem));
+  color: var(--tinta); background: var(--lapiz); border: 1.5px solid var(--borde-hoja); border-radius: 8px; box-shadow: var(--sombra-hoja);
+  font: 400 .95rem/1.45 var(--sans); overflow: hidden;
+  transform-origin: right bottom;
+  transition: opacity .2s cubic-bezier(.23, 1, .32, 1), transform .2s cubic-bezier(.23, 1, .32, 1);
+  @starting-style { opacity: 0; transform: translateY(.5rem) scale(.97); }
+}
+.cn-panel[hidden] { display: none; }
+.cn-panel[data-saliendo] { opacity: 0; transform: translateY(.35rem) scale(.98); transition-duration: .14s; }
+/* Beside a reader of the bank there are no round buttons under it. */
+.ba-lector .cn-panel, body:has(.ba-lector [aria-controls='cnPanel'][aria-expanded='true']) .cn-panel { bottom: max(.8rem, env(safe-area-inset-bottom)); }
+
+/* The top of the sheet: who answers and about what, over the ballpoint line. */
+.cn-cabeza { display: flex; align-items: center; gap: .5rem; padding: .65rem .45rem .6rem 1rem; border-bottom: 2px solid var(--linea); }
+.cn-titulos { flex: 1; min-width: 0; }
+.cn-titulo { margin: 0; padding: 0; font: 700 1.1rem/1.15 var(--sans); letter-spacing: -.01em; color: var(--titulo); }
+.cn-sobre { margin: .1rem 0 0; font-size: .82rem; line-height: 1.3; color: var(--tinta-suave); overflow-wrap: anywhere; }
+.cn-cerrar { display: grid; place-items: center; flex: none; width: 2.75rem; height: 2.75rem; padding: 0; color: var(--tinta); background: none; border: 0; border-radius: 6px; cursor: pointer; }
+.cn-cerrar svg { width: 1.25rem; height: 1.25rem; fill: none; stroke: currentcolor; stroke-width: 2; stroke-linecap: round; }
+.cn-cerrar:active { transform: scale(.94); }
+@media (hover: hover) and (pointer: fine) { .cn-cerrar:hover { background: var(--cuadro); } }
+
+/* The sheet: squares, and the margin a little in from the left edge. */
+.cn-charla {
+  --margen: 1.35rem; --rosa-margen: color-mix(in srgb, var(--rosa-borde) 55%, transparent);
+  flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 1rem; padding: 1rem 1rem 1rem calc(var(--margen) + .85rem);
+  overflow-y: auto; overscroll-behavior: contain;
+  background:
+    linear-gradient(90deg, transparent calc(var(--margen) - 1px), var(--rosa-margen) calc(var(--margen) - 1px), var(--rosa-margen) calc(var(--margen) + 1px), transparent calc(var(--margen) + 1px)) local,
+    var(--patron) local, var(--hoja);
+  background-size: auto, var(--patron-tam);
+}
+.cn-charla:focus-visible { outline-offset: -3px; }
+[data-tema='noche'] .cn-charla { --rosa-margen: color-mix(in srgb, var(--rosa-borde) 85%, transparent); }
+.cn-msg { overflow-wrap: anywhere; scroll-margin-top: .6rem; animation: cn-entra .18s cubic-bezier(.23, 1, .32, 1); }
+@keyframes cn-entra { from { opacity: 0; transform: translateY(4px); } }
+/* The question, by hand. */
+.cn-alumno { align-self: flex-end; max-width: 88%; font: 400 1rem/1.4 var(--mano); color: var(--birome); text-align: right; }
+.cn-alumno .cn-texto { white-space: pre-line; }
+/* The answer, in the summaries' type. */
+.cn-consultron { align-self: stretch; font: 400 1rem/1.55 var(--serif); }
+.cn-texto { margin: 0; }
+.cn-texto p, .cn-texto ul, .cn-texto ol { margin: 0 0 .55rem; }
+.cn-texto > :last-child { margin-bottom: 0; }
+.cn-texto ul, .cn-texto ol { padding-left: 1.15rem; }
+.cn-texto li + li { margin-top: .25rem; }
+.cn-texto li::marker { color: var(--tinta-suave); }
+.cn-texto code { font: 500 .86em var(--mono); }
+/* What the answer stresses goes under the highlighter, as in the summaries. */
+.cn-consultron strong {
+  font-weight: 600; color: var(--mark-color); padding: .04em .18em; margin: 0 -.1em;
+  background: var(--mark-forma); outline: var(--mark-linea); outline-offset: -1px;
+  -webkit-box-decoration-break: clone; box-decoration-break: clone; border-radius: var(--mark-radio);
+}
+.cn-subtitulo { font: 700 .98rem/1.3 var(--sans); color: var(--titulo); }
+.cn-falla { font-family: var(--sans); font-size: .92rem; color: var(--tinta-suave); }
+.cn-de { display: flex; flex-wrap: wrap; align-items: baseline; gap: .15rem .7rem; margin-top: .65rem; font: 400 .82rem/1.35 var(--sans); color: var(--tinta-suave); }
+.cn-de-titulo { margin: 0; }
+.cn-fuentes { display: flex; flex-wrap: wrap; gap: inherit; margin: 0; padding: 0; list-style: none; }
+.cn-fuentes li { margin: 0; }
+.cn-fuentes a { color: var(--birome); text-underline-offset: .15em; }
+/* Waiting: lines of the answer still to come. */
+.cn-espera { display: grid; gap: .55rem; padding: .3rem 0; }
+.cn-espera .esq { display: block; height: .75rem; }
+
+/* Before the first question: what it does and a few ways to start. */
+.cn-vacio { margin: auto 0 0; }
+.cn-vacio-texto { margin: 0 0 .75rem; font: 400 1rem/1.5 var(--serif); color: var(--tinta-suave); }
+.cn-ideas { display: flex; flex-wrap: wrap; gap: .45rem; }
+.cn-idea { min-height: 2.5rem; padding: .4rem .75rem; font: 500 .88rem/1.25 var(--sans); text-align: left; color: var(--tinta); background: var(--lapiz); border: 1.5px solid var(--borde-control); border-radius: 6px; cursor: pointer; }
+.cn-idea:active { transform: scale(.97); }
+@media (hover: hover) and (pointer: fine) { .cn-idea:hover { border-color: var(--birome); color: var(--birome); } }
+
+.cn-form { display: flex; align-items: flex-end; gap: .5rem; padding: .65rem .65rem .45rem 1rem; border-top: 1px solid var(--borde); }
+.cn-campo { flex: 1; min-width: 0; min-height: 2.75rem; max-height: 10rem; padding: .6rem .7rem; font: 400 1rem/1.35 var(--sans); color: var(--tinta); background: var(--papel); border: 1.5px solid var(--borde-control); border-radius: 6px; resize: none; }
+.cn-campo::placeholder { color: var(--tinta-suave); opacity: 1; }
+.cn-enviar { flex: none; min-height: 2.75rem; }
+.cn-pie { margin: 0; padding: 0 1rem .65rem; font-size: .76rem; line-height: 1.4; color: var(--tinta-suave); }
+.cn-pie a { color: inherit; }
+.cn-cerrar, .cn-campo, .cn-idea, .cn-enviar { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+@media print { .cn-panel { display: none !important; } }
+.cn-abrir[aria-expanded='true'] { color: var(--lapiz); background: var(--titulo); border-color: var(--titulo); }
+@media (max-width: 600px) {
+  .cn-panel, .ba-lector .cn-panel, body:has(.ba-lector [aria-controls='cnPanel'][aria-expanded='true']) .cn-panel {
+    left: max(.5rem, env(safe-area-inset-left)); right: max(.5rem, env(safe-area-inset-right)); bottom: max(.5rem, env(safe-area-inset-bottom));
+    width: auto; height: min(38rem, calc(100vh - 5rem)); height: min(38rem, calc(100dvh - 5rem)); transform-origin: center bottom;
+  }
+  .cn-charla { --margen: 1rem; padding-right: .85rem; }
+  /* Over the round buttons: they come back when it closes. */
+  body:has(.cn-panel:not([hidden]):not([data-saliendo])) .vz-herr { visibility: hidden; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cn-panel { transition: opacity .15s ease; @starting-style { opacity: 0; transform: none; } }
+  .cn-panel[data-saliendo] { transform: none; }
+  @keyframes cn-entra { from { opacity: 0; } }
+}
+@media (forced-colors: active) {
+  .cn-panel { border-color: CanvasText; }
+  .cn-charla { background: Canvas; }
+  .cn-consultron strong { forced-color-adjust: none; color: HighlightText; background: Highlight; }
+  .cn-abrir[aria-expanded='true'] { forced-color-adjust: none; color: HighlightText; background: Highlight; }
+}

@@ -1,0 +1,148 @@
+/* The advice board (consejos.js): post-its pinned on a cork board. The notes keep their paper colors in both themes,
+   with dark ink, like real ones. Touching one opens it big in a dialog. */
+.co-barra { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .8rem 1.2rem; margin: 0 0 .6rem; }
+.co-filtro { display: flex; flex: 1 1 22rem; flex-wrap: wrap; align-items: center; gap: .4rem; min-width: 0; }
+.co-materia {
+  flex: 0 1 19rem; min-width: 0; min-height: 2.35rem; max-width: 100%; padding: .3rem 2rem .3rem .85rem; font: 600 max(1rem, 16px) var(--sans); color: var(--tinta);
+  background-color: transparent; border: 1.5px solid var(--borde-control); border-radius: 999px; cursor: pointer;
+}
+.co-materia.co-elegida { color: var(--papel); background-color: var(--birome); border-color: var(--birome); }
+.co-materia option { color: var(--tinta); background: var(--hoja); }
+.co-pegar { flex: none; }
+
+.co-tablero {
+  --corcho: #b98a5c;
+  position: relative; margin: .4rem 0 1.6rem; padding: clamp(1.1rem, 3vw, 2.2rem); border-radius: 10px;
+  background-color: var(--corcho);
+  background-image:
+    radial-gradient(circle at 20% 30%, rgb(255 255 255 / 9%) 0 1px, transparent 1.5px),
+    radial-gradient(circle at 70% 60%, rgb(60 30 10 / 22%) 0 1px, transparent 1.6px),
+    radial-gradient(circle at 40% 80%, rgb(60 30 10 / 16%) 0 1.2px, transparent 1.8px);
+  background-size: 7px 7px, 11px 11px, 13px 13px;
+  box-shadow: inset 0 0 0 7px #8a5a34, inset 0 0 0 9px #6e4526, inset 0 6px 22px rgb(40 20 5 / 35%), 0 14px 30px -18px rgb(0 0 0 / 55%);
+}
+[data-tema='noche'] .co-tablero { --corcho: #8d6640; }
+.co-lista { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 14.5rem), 1fr)); gap: clamp(1.1rem, 2.6vw, 1.9rem); margin: 0; padding: .4rem; list-style: none; }
+.co-item { min-width: 0; }
+.co-vacio { width: fit-content; max-width: 100%; margin: 1.5rem auto; padding: 1rem 1.4rem; text-align: center; font: 600 1.15rem/1.4 var(--mano); color: #22252f; background: rgb(255 255 255 / 82%); border-radius: 3px; }
+
+.co-postit {
+  --papel-nota: #fff38a; --sombra-nota: rgb(70 45 0 / 30%);
+  position: relative; display: flex; flex-direction: column; min-height: 13.5rem; height: 100%; padding: 1.5rem 1.15rem 1rem;
+  color: #22252f; background: var(--papel-nota); border-radius: 2px 2px 3px 14px / 2px 2px 3px 10px;
+  box-shadow: 0 1px 1px rgb(0 0 0 / 12%), 0 10px 16px -10px var(--sombra-nota), 3px 14px 18px -14px rgb(0 0 0 / 40%);
+  transform: rotate(var(--giro, 0deg)); transition: transform .18s ease;
+  --mal: #a3204f; overflow-wrap: anywhere;
+  font-family: var(--sans);
+}
+/* The tape that holds it to the board. */
+.co-postit::before {
+  content: ''; position: absolute; top: -.7rem; left: 50%; width: 4.6rem; height: 1.45rem; translate: -50% 0; rotate: calc(var(--giro, 0deg) * -1.6);
+  background: rgb(255 255 255 / 48%); box-shadow: 0 1px 2px rgb(0 0 0 / 10%); pointer-events: none;
+}
+.co-postit[data-color='rosa'] { --papel-nota: #ffc9dd; --sombra-nota: rgb(110 20 60 / 28%); }
+.co-postit[data-color='verde'] { --papel-nota: #c8f0c4; --sombra-nota: rgb(20 80 20 / 26%); }
+.co-postit[data-color='celeste'] { --papel-nota: #c6e4ff; --sombra-nota: rgb(10 50 110 / 26%); }
+.co-postit[data-color='naranja'] { --papel-nota: #ffd8a6; --sombra-nota: rgb(120 60 0 / 28%); }
+.co-postit a { color: #1f3a9e; }
+
+.co-tema { margin: 0 0 .5rem; font: 700 .78rem/1.3 var(--sans); letter-spacing: .02em; color: rgb(34 37 47 / 72%); }
+.co-texto {
+  margin: 0 0 .8rem; font: 400 1.06rem/1.45 var(--mano); white-space: pre-wrap; overflow-wrap: anywhere;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 7; line-clamp: 7; overflow: hidden;
+}
+.co-tema, .co-firma, .co-puntos, .co-sirvio li { min-width: 0; overflow-wrap: anywhere; }
+.co-firma { margin: auto 0 0; font: 600 .9rem/1.3 var(--mano); text-align: right; }
+.co-puntos { margin: .25rem 0 0; font: 500 .8rem/1.3 var(--sans); text-align: right; color: rgb(34 37 47 / 72%); }
+
+/* The whole note opens it. The button sits over the note; the focus ring goes around the note. */
+.co-abrir { position: absolute; inset: 0; z-index: 1; padding: 0; background: none; border: 0; border-radius: inherit; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.co-filtro .ba-chip, .co-materia, .co-cerrar { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.co-abrir:focus-visible { outline: 3px solid #1d2438; outline-offset: 4px; }
+.co-postit:has(.co-abrir:active) { transform: rotate(var(--giro, 0deg)) scale(.98); }
+@media (hover: hover) and (pointer: fine) {
+  .co-postit:has(.co-abrir:hover) { transform: rotate(0deg) translateY(-4px); box-shadow: 0 1px 1px rgb(0 0 0 / 12%), 0 18px 26px -14px var(--sombra-nota), 4px 22px 26px -16px rgb(0 0 0 / 45%); }
+}
+
+/* Just pasted: it lands on the board. */
+.co-recien { animation: co-pegar .25s cubic-bezier(.23, 1, .32, 1) both; }
+@keyframes co-pegar {
+  from { opacity: 0; transform: rotate(calc(var(--giro, 0deg) - 4deg)) translateY(-14px) scale(1.06); }
+}
+
+/* Skeleton notes: the same size, in a pale paper. */
+.co-item.ba-esq .co-postit { --papel-nota: rgb(255 255 255 / 55%); --esq-brillo: rgb(255 255 255 / 70%); }
+.co-item.ba-esq .co-postit::before { display: none; }
+
+/* The big note: a dialog that grows from the center. */
+.co-dialogo {
+  width: min(34rem, calc(100vw - 1.5rem)); max-height: calc(100dvh - 2rem); padding: 0; overflow: visible; overscroll-behavior: contain; color: inherit; background: none; border: 0;
+  opacity: 1; transform: none; transition: opacity .2s ease-out, transform .24s cubic-bezier(.23, 1, .32, 1);
+}
+@starting-style { .co-dialogo[open] { opacity: 0; transform: scale(.95) translateY(8px); } }
+.co-dialogo::backdrop { background: rgb(6 10 24 / 55%); }
+html:has(.co-dialogo[open]) { overflow: hidden; }
+#coTodo .es-estado:empty { display: none; }
+.co-grande {
+  min-height: 0; max-height: calc(100dvh - 2rem); overflow-y: auto; padding: 1.9rem clamp(1.1rem, 4vw, 1.9rem) 1.4rem;
+  transform: rotate(calc(var(--giro, 0deg) * .4)); overscroll-behavior: contain;
+}
+/* Inside the dialog the note scrolls, so the tape sits inside its top edge. */
+.co-grande::before { top: 0; height: 1.1rem; }
+.co-grande .co-texto { display: block; -webkit-line-clamp: none; line-clamp: none; overflow: visible; font-size: 1.18rem; }
+.co-grande .co-tema { margin-right: 2.4rem; font-size: .85rem; }
+.co-grande h2.co-tema { font-weight: 700; }
+.co-grande .co-firma { margin: 0 0 .4rem; }
+.co-grande .co-puntos { text-align: left; }
+.co-cerrar {
+  position: absolute; top: .5rem; right: .5rem; /* on the dialog, outside the note that scrolls: it never goes out of sight */ z-index: 2; display: grid; place-items: center; width: 2.6rem; height: 2.6rem;
+  color: #22252f; background: rgb(255 255 255 / 45%); border: 0; border-radius: 50%; cursor: pointer;
+}
+.co-cerrar:active { transform: scale(.95); }
+.co-cerrar:focus-visible { outline: 3px solid #1d2438; outline-offset: 2px; }
+.co-i { width: 1.25rem; height: 1.25rem; fill: none; stroke: currentcolor; stroke-width: 4.2; stroke-linecap: round; stroke-linejoin: round; }
+.co-sirvio { margin: .9rem 0 .4rem; padding: .6rem .8rem; background: rgb(255 255 255 / 38%); border-radius: 4px; }
+.co-sirvio-t { margin: 0 0 .2rem; font: 700 .9rem var(--sans); }
+.co-sirvio ul { margin: 0; padding-left: 1.1rem; font: 400 .96rem/1.5 var(--sans); }
+.co-acciones { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .6rem 1rem; margin-top: .9rem; padding-top: .8rem; border-top: 1.5px dashed rgb(34 37 47 / 25%); }
+
+/* The blank note to write on: the form inside keeps dark ink on paper. */
+.co-hoja-form { --papel-nota: #fff38a; --giro: -.6deg; }
+.co-hoja-form h2 { margin: 0 2.4rem .3rem 0; font: 700 1.6rem/1.15 var(--mano); color: #22252f; }
+.co-modo { margin: 0 0 .9rem; font: 400 .95rem/1.45 var(--sans); }
+.co-hoja-form :is(label, legend, .ba-ayuda, .co-grupo-t, .es-estado), .co-hoja-form .ba-campo > label:not(.ba-casilla) { color: #22252f; }
+.co-postit .ba-error { color: var(--mal) !important; }
+.co-hoja-form [aria-invalid='true'] { border-color: var(--mal); }
+.co-hoja-form :is(textarea, select) { color: #22252f; background: rgb(255 255 255 / 72%); border-color: rgb(34 37 47 / 45%); }
+.co-hoja-form textarea { font: 400 1.05rem/1.5 var(--mano); }
+.co-hoja-form .b-pri { width: 100%; }
+
+@media (prefers-reduced-motion: reduce) {
+  .co-postit, .co-dialogo { transition: opacity .2s ease; }
+  .co-recien { animation: none; }
+}
+[data-quieto] :is(.co-postit, .co-dialogo) { transition: none; }
+/* On a phone the board keeps two columns of smaller notes, so it still reads as a board. */
+@media (max-width: 34rem) {
+  .co-pegar { flex: 1 1 100%; }
+  .co-materia { flex: 1 1 100%; }
+  .co-tablero { padding: 1rem .7rem; }
+  .co-lista { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.1rem .8rem; padding: .3rem 0; }
+  .co-postit { min-height: 10.5rem; padding: 1.2rem .75rem .7rem; }
+  .co-postit::before { width: 3.4rem; height: 1.1rem; top: -.55rem; }
+  .co-tema { font-size: .72rem; }
+  .co-texto { font-size: .95rem; line-height: 1.38; -webkit-line-clamp: 6; line-clamp: 6; }
+  .co-firma { font-size: .84rem; }
+  .co-puntos { font-size: .74rem; }
+  .co-grande { padding: 1.7rem 1.1rem 1.2rem; }
+  .co-grande .co-texto { font-size: 1.1rem; }
+}
+/* With big letters, one note per row. */
+@media (max-width: 34rem) {
+  [data-texto='150'] .co-lista, [data-texto='175'] .co-lista { grid-template-columns: minmax(0, 1fr); }
+}
+@media print {
+  .co-tablero { box-shadow: none; background: none; }
+  .co-postit { transform: none; box-shadow: none; border: 1px solid #999; break-inside: avoid; }
+  .co-barra, .co-abrir { display: none; }
+}
