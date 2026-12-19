@@ -1,0 +1,42 @@
+/* Christmas decoration (fiestas.js loads it, only until December 30th 2026). */
+
+/* The lights hang under the bar. In the modes where the bar is not sticky it still holds them. */
+[data-fiestas][data-texto='150'] .barra, [data-fiestas][data-texto='175'] .barra, [data-fiestas][data-foco] .barra { position: relative; }
+@media (max-width: 58rem) { [data-fiestas] .barra { position: relative; } }
+.fi-guirnalda { position: absolute; left: 0; right: 0; top: calc(100% - 2px); height: 26px; pointer-events: none; overflow: hidden; }
+.fi-guirnalda svg { display: block; }
+.fi-cable { fill: none; stroke: color-mix(in srgb, #1f5c33 70%, var(--tinta)); stroke-width: 1.4; }
+.fi-casquillo { fill: color-mix(in srgb, #8a8f99 60%, var(--tinta)); }
+.fi-c0 { --fi: #e2453c; }
+.fi-c1 { --fi: #f2b632; }
+.fi-c2 { --fi: #2fa35a; }
+.fi-c3 { --fi: #3b82d6; }
+.fi-vidrio { fill: var(--fi); }
+.fi-halo { fill: var(--fi); opacity: .22; }
+[data-tema='noche'] .fi-halo { opacity: .4; }
+.fi-foco { animation: fi-titilar 2.4s ease-in-out infinite alternate; }
+@keyframes fi-titilar {
+  0%, 40% { opacity: 1; }
+  100% { opacity: .45; }
+}
+
+/* The hat sits on the «E» of the home page title. */
+#inTitulo { position: relative; }
+/* On a phone the hero starts right under the lights: room for the hat. */
+@media (max-width: 58rem) { [data-fiestas] .in-heroe { padding-top: 2.8rem; } }
+.fi-gorro { position: absolute; left: -.12em; top: -.3em; width: .64em; height: auto; transform: rotate(-16deg); pointer-events: none; }
+.fi-gorro-rojo { fill: #d23a32; }
+.fi-gorro-sombra { fill: #a82a24; }
+.fi-gorro-blanco { fill: #fbfaf6; stroke: color-mix(in srgb, #fbfaf6 70%, #000); stroke-width: 1.2; }
+
+/* The snow goes over the 3D notebook and under the text. */
+.fi-nieve { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .fi-foco { animation: none; }
+  .fi-nieve { display: none; }
+}
+[data-quieto] .fi-nieve { display: none; }
+@media print {
+  .fi-guirnalda, .fi-gorro, .fi-nieve { display: none !important; }
+}
