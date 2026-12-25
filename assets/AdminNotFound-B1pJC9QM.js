@@ -1,0 +1,1 @@
+import{Qt as e,Zt as t,ft as n}from"./index-Bq0KX9R1.js";var r=t();function i(){return r.jsx(n,{icon:`alert`,title:`Esta sección no existe`,action:r.jsx(e,{to:`/admin`,className:`btn`,children:`Ir al resumen`}),children:`Revisá la dirección o usá el menú de la izquierda.`})}export{i as default};
